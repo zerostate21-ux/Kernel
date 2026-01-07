@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0xKernel - CYBERSECURITY TRAINING</title>
+    <style>
+        :root {
+            --neon-green: #00ff88;
+            --neon-green-dim: rgba(0, 255, 136, 0.6);
+            --dark-bg: #000;
+            --dark-gray: #1a1a1a;
+            --warning-red: #ff4444;
+            --price-gold: #ffd700;
+            --blue: #00a8ff;
+            --purple: #9c88ff;
+            --cyan: #00fff7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: white;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.4;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* STATIC Background */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: 
+                radial-gradient(ellipse at center, #0a0a0a 0%, #000 70%),
+                linear-gradient(45deg, transparent 49%, rgba(0,255,136,0.02) 50%, transparent 51%),
+                linear-gradient(-45deg, transparent 49%, rgba(0,255,136,0.01) 50%, transparent 51%);
+            background-size: 20px 20px;
+        }
+
+        /* Screen Wipe */
+        .screen-wipe {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-bg);
+            transform: translateX(-100%);
+            z-index: 1000;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .screen-wipe.active { transform: translateX(0); }
+
+        /* Header - ALWAYS VISIBLE */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(0,255,136,0.3);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.8);
+        }
+
+        .logo-text {
+            font-size: clamp(1.5rem, 8vw, 2.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00cc6a 50%, #009944 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            animation: logoFlow 4s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px var(--neon-green-dim));
+            letter-spacing: 2px;
+        }
+
+        /* Safety Warning */
+        .safety-warning {
+            background: linear-gradient(145deg, rgba(255,68,68,0.15), rgba(0,0,0,0.9));
+            border: 1px solid var(--warning-red);
+            border-radius: 12px;
+            padding: 12px 18px;
+            text-align: center;
+            margin: 15px 20px;
+            backdrop-filter: blur(10px);
+            font-size: 0.85rem;
+            animation: warningPulse 3s ease-in-out infinite;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,255,136,0.1);
+            border: 1px solid var(--neon-green);
+            border-radius: 8px;
+            padding: 8px 15px;
+            color: var(--neon-green);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(0,255,136,0.2);
+            box-shadow: 0 0 15px var(--neon-green-dim);
+        }
+
+        /* Page Content */
+        .page {
+            padding: 90px 15px 20px;
+            min-height: 100vh;
+            opacity: 1;
+            position: relative;
+            transition: opacity 0.6s ease-in-out;
+            z-index: 10;
+            display: block;
+        }
+
+        .page.hidden { 
+            opacity: 0; 
+            pointer-events: none; 
+            display: none;
+        }
+
+        .nav-section {
+            max-width: 100%;
+            margin: 10px auto;
+            padding: 0 10px;
+            text-align: center;
+        }
+
+        .nav-title {
+            font-size: clamp(1.2rem, 5vw, 1.8rem);
+            color: var(--neon-green);
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px var(--neon-green-dim);
+            letter-spacing: 1.5px;
+            animation: holoScan 3s ease-in-out infinite alternate;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .option-card {
+            background: linear-gradient(145deg, rgba(26,26,26,0.9), rgba(0,0,0,0.95));
+            border: 1px solid rgba(0,255,136,0.5);
+            border-radius: 12px;
+            padding: 22px 18px;
+            backdrop-filter: blur(15px);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+            position: relative;
+            animation: cardEntry 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            opacity: 0;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .option-card:nth-child(n) { animation-delay: calc(0.1s * var(--i, 1)); }
+
+        .option-icon {
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .option-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--neon-green);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .option-price {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: linear-gradient(45deg, var(--price-gold), #ffaa00);
+            color: #000;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            box-shadow: 0 0 12px rgba(255,215,0,0.4);
+            z-index: 2;
+        }
+
+        .option-desc {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        /* Service Type Indicator */
+        .service-type {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            font-size: 0.7rem;
+            color: var(--neon-green);
+            opacity: 0.7;
+        }
+
+        /* Confirmation Page */
+        .confirm-section {
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .warning-box {
+            background: linear-gradient(145deg, rgba(255,68,68,0.2), rgba(0,0,0,0.9));
+            border: 2px solid var(--warning-red);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            font-size: 0.9rem;
+            animation: warningPulse 2s ease-in-out infinite;
+        }
+
+        .warning-box h4 {
+            color: var(--warning-red);
+            margin-bottom: 12px;
+            text-shadow: 0 0 10px var(--warning-red);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Payment Form */
+        .payment-form {
+            background: rgba(0,0,0,0.9);
+            border: 1px solid rgba(0,255,136,0.5);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            backdrop-filter: blur(15px);
+        }
+
+        .country-selector {
+            display: flex;
+            margin-bottom: 15px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .country-flag {
+            font-size: 1.5rem;
+            padding: 10px;
+            background: rgba(0,255,136,0.1);
+            border-radius: 8px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(26,26,26,0.9);
+            border: 1px solid rgba(0,255,136,0.4);
+            border-radius: 8px;
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .submit-btn, .cancel-btn {
+            width: 48%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 1%;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, var(--neon-green), #00cc6a);
+            color: #000;
+        }
+
+        .cancel-btn {
+            background: linear-gradient(45deg, var(--warning-red), #ff6666);
+            color: white;
+        }
+
+        .submit-btn:hover, .submit-btn:active { box-shadow: 0 0 25px var(--neon-green-dim); }
+        .cancel-btn:hover, .cancel-btn:active { box-shadow: 0 0 25px rgba(255,68,68,0.6); }
+
+        /* Success Message */
+        .success-message {
+            background: linear-gradient(145deg, rgba(0,255,136,0.2), rgba(0,0,0,0.9));
+            border: 2px solid var(--neon-green);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+            animation: successGlow 2s ease-in-out infinite alternate;
+        }
+
+        /* Service Details */
+        .service-details {
+            background: rgba(26,26,26,0.8);
+            border: 1px solid rgba(0,255,136,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .details-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .details-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .details-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Animations */
+        @keyframes logoFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes holoScan {
+            0% { text-shadow: 0 0 10px var(--neon-green-dim); transform: translateX(-5px); }
+            100% { text-shadow: 0 0 20px var(--neon-green); transform: translateX(5px); }
+        }
+
+        @keyframes cardEntry {
+            0% { opacity: 0; transform: translateY(25px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(255,68,68,0.3); }
+            50% { box-shadow: 0 0 20px rgba(255,68,68,0.5); }
+        }
+
+        @keyframes successGlow {
+            0% { box-shadow: 0 0 15px rgba(0,255,136,0.3); }
+            100% { box-shadow: 0 0 25px rgba(0,255,136,0.6); }
+        }
+
+        @keyframes matrixRain {
+            0% { transform: translateY(-100px); opacity: 0; }
+            10% { opacity: 0.1; }
+            90% { opacity: 0.1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+
+        .option-card:hover, .option-card:active { 
+            transform: translateY(-6px) scale(1.02); 
+            box-shadow: 0 12px 25px rgba(0,0,0,0.8), 0 0 30px rgba(0,255,136,0.5); 
+        }
+
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+            
+            .page { padding: 80px 12px 15px; }
+            .header { padding: 12px 0; }
+            .logo-text { font-size: clamp(1.4rem, 7vw, 2.2rem); }
+            
+            .submit-btn, .cancel-btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+            
+            .back-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+                left: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .option-card {
+                padding: 18px 15px;
+                min-height: 160px;
+            }
+            
+            .option-icon {
+                font-size: 2rem;
+            }
+            
+            .option-title {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg" id="matrixBg"></div>
+    <div class="screen-wipe" id="screenWipe"></div>
+    
+    <!-- FIXED HEADER -->
+    <header class="header">
+        <button class="back-btn" onclick="window.showPage('home')" style="display: none;" id="backBtn">← BACK</button>
+        <h1 class="logo-text">0xKernel</h1>
+    </header>
+
+    <!-- HOME PAGE -->
+    <div id="homePage" class="page">
+        <div class="safety-warning">
+            <strong>🛡️ SAFETY FIRST</strong><br>PEACE SYSTEM: NO NAMES • NO PERSONAL QUESTIONS
+        </div>
+
+        <section class="nav-section">
+            <h2 class="nav-title">TRAINING MODULES</h2>
+            <div class="options-grid">
+                <div class="option-card" data-page="dos">
+                    <div class="option-price">$20-100</div>
+                    <div class="option-icon">🌩️</div>
+                    <div class="option-title">DDOS ATTACKS</div>
+                    <div class="option-desc">All layers & types training</div>
+                    <div class="service-type">Network Attacks</div>
+                </div>
+                <div class="option-card" data-page="scan">
+                    <div class="option-price">$30-200</div>
+                    <div class="option-icon">🔍</div>
+                    <div class="option-title">VULNERABILITY SCAN</div>
+                    <div class="option-desc">Full security audits</div>
+                    <div class="service-type">Security Testing</div>
+                </div>
+                <div class="option-card" data-page="info">
+                    <div class="option-price">$10-50</div>
+                    <div class="option-icon">📊</div>
+                    <div class="option-title">OSINT COLLECTION</div>
+                    <div class="option-desc">Complete info gathering</div>
+                    <div class="service-type">Information Gathering</div>
+                </div>
+                <div class="option-card" data-page="phishing">
+                    <div class="option-price">$15-60</div>
+                    <div class="option-icon">🎣</div>
+                    <div class="option-title">PHISHING ATTACKS</div>
+                    <div class="option-desc">Payload delivery & tracking</div>
+                    <div class="service-type">Social Engineering</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- DDOS ATTACKS PAGE -->
+    <div id="dosPage" class="page hidden">
+        <section class="nav-section">
+            <h2 class="nav-title">DDOS ATTACKS</h2>
+            <div class="service-details">
+                <h3>🌐 All Layer Attacks Available</h3>
+                <ul class="details-list">
+                    <li>⚡ Layer 3 Attacks (Network Layer)</li>
+                    <li>🔗 Layer 4 Attacks (Transport Layer)</li>
+                    <li>🌍 Layer 7 Attacks (Application Layer)</li>
+                </ul>
+            </div>
+            <div class="options-grid">
+                <div class="option-card" data-confirm="dos-udp">
+                    <div class="option-price">$20</div>
+                    <div class="option-icon">🔴</div>
+                    <div class="option-title">UDP FLOOD</div>
+                    <div class="option-desc">Network amplification attack</div>
+                    <div class="service-type">L3 Attack</div>
+                </div>
+                <div class="option-card" data-confirm="dos-syn">
+                    <div class="option-price">$25</div>
+                    <div class="option-icon">🟡</div>
+                    <div class="option-title">SYN FLOOD</div>
+                    <div class="option-desc">TCP connection flood attack</div>
+                    <div class="service-type">L4 Attack</div>
+                </div>
+                <div class="option-card" data-confirm="dos-http">
+                    <div class="option-price">$30</div>
+                    <div class="option-icon">🟢</div>
+                    <div class="option-title">HTTP FLOOD</div>
+                    <div class="option-desc">Application layer requests flood</div>
+                    <div class="service-type">L7 Attack</div>
+                </div>
+                <div class="option-card" data-confirm="dos-icmp">
+                    <div class="option-price">$35</div>
+                    <div class="option-icon">🌀</div>
+                    <div class="option-title">ICMP FLOOD</div>
+                    <div class="option-desc">Ping flood attack</div>
+                    <div class="service-type">L3 Attack</div>
+                </div>
+                <div class="option-card" data-confirm="dos-dns">
+                    <div class="option-price">$40</div>
+                    <div class="option-icon">🌐</div>
+                    <div class="option-title">DNS AMPLIFICATION</div>
+                    <div class="option-desc">DNS query amplification attack</div>
+                    <div class="service-type">L3 Attack</div>
+                </div>
+                <div class="option-card" data-confirm="dos-ntp">
+                    <div class="option-price">$45</div>
+                    <div class="option-icon">⏰</div>
+                    <div class="option-title">NTP AMPLIFICATION</div>
+                    <div class="option-desc">NTP server amplification attack</div>
+                    <div class="service-type">L3 Attack</div>
+                </div>
+                <div class="option-card" data-confirm="dos-slowloris">
+                    <div class="option-price">$50</div>
+                    <div class="option-icon">🐌</div>
+                    <div class="option-title">SLOWLORIS</div>
+                    <div class="option-desc">Slow HTTP attack</div>
+                    <div class="service-type">L7 Attack</div>
+                </div>
+                <div class="option-card" data-confirm="dos-full">
+                    <div class="option-price">$100</div>
+                    <div class="option-icon">💀</div>
+                    <div class="option-title">FULL DDOS PACKAGE</div>
+                    <div class="option-desc">All attacks + monitoring tools</div>
+                    <div class="service-type">Complete Package</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- VULNERABILITY SCAN PAGE -->
+    <div id="scanPage" class="page hidden">
+        <section class="nav-section">
+            <h2 class="nav-title">VULNERABILITY SCANNING</h2>
+            <div class="service-details">
+                <h3>🔍 Comprehensive Security Audits</h3>
+                <ul class="details-list">
+                    <li>✅ Website vulnerability scanning</li>
+                    <li>✅ Server security testing</li>
+                    <li>✅ DDoS vulnerability assessment</li>
+                    <li>✅ Full penetration testing reports</li>
+                </ul>
+            </div>
+            <div class="options-grid">
+                <div class="option-card" data-confirm="scan-website">
+                    <div class="option-price">$30</div>
+                    <div class="option-icon">🌐</div>
+                    <div class="option-title">WEBSITE SCAN</div>
+                    <div class="option-desc">Full website vulnerability check</div>
+                    <div class="service-type">Basic Scan</div>
+                </div>
+                <div class="option-card" data-confirm="scan-server">
+                    <div class="option-price">$60</div>
+                    <div class="option-icon">🖥️</div>
+                    <div class="option-title">SERVER SCAN</div>
+                    <div class="option-desc">Complete server security audit</div>
+                    <div class="service-type">Advanced Scan</div>
+                </div>
+                <div class="option-card" data-confirm="scan-ddos">
+                    <div class="option-price">$40</div>
+                    <div class="option-icon">🛡️</div>
+                    <div class="option-title">DDOS VULNERABILITY</div>
+                    <div class="option-desc">DDoS attack vulnerability test</div>
+                    <div class="service-type">Specialized Scan</div>
+                </div>
+                <div class="option-card" data-confirm="scan-full">
+                    <div class="option-price">$120</div>
+                    <div class="option-icon">📊</div>
+                    <div class="option-title">FULL PENTEST</div>
+                    <div class="option-desc">Complete penetration testing</div>
+                    <div class="service-type">Professional</div>
+                </div>
+                <div class="option-card" data-confirm="scan-network">
+                    <div class="option-price">$80</div>
+                    <div class="option-icon">🔗</div>
+                    <div class="option-title">NETWORK SCAN</div>
+                    <div class="option-desc">Network infrastructure security</div>
+                    <div class="service-type">Network Security</div>
+                </div>
+                <div class="option-card" data-confirm="scan-mobile">
+                    <div class="option-price">$50</div>
+                    <div class="option-icon">📱</div>
+                    <div class="option-title">MOBILE APP SCAN</div>
+                    <div class="option-desc">Mobile application security</div>
+                    <div class="service-type">Mobile Security</div>
+                </div>
+                <div class="option-card" data-confirm="scan-webapp">
+                    <div class="option-price">$70</div>
+                    <div class="option-icon">⚡</div>
+                    <div class="option-title">WEB APPLICATION</div>
+                    <div class="option-desc">Web app security testing</div>
+                    <div class="service-type">Web Security</div>
+                </div>
+                <div class="option-card" data-confirm="scan-custom">
+                    <div class="option-price">$200</div>
+                    <div class="option-icon">🎯</div>
+                    <div class="option-title">CUSTOM AUDIT</div>
+                    <div class="option-desc">Custom security requirements</div>
+                    <div class="service-type">Enterprise</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- OSINT COLLECTION PAGE -->
+    <div id="infoPage" class="page hidden">
+        <section class="nav-section">
+            <h2 class="nav-title">OSINT COLLECTION</h2>
+            <div class="service-details">
+                <h3>📊 Complete Information Gathering</h3>
+                <ul class="details-list">
+                    <li>✅ Social media intelligence</li>
+                    <li>✅ Email & phone tracking</li>
+                    <li>✅ Deep web research</li>
+                    <li>✅ Digital footprint analysis</li>
+                </ul>
+            </div>
+            <div class="options-grid">
+                <div class="option-card" data-confirm="info-social">
+                    <div class="option-price">$10</div>
+                    <div class="option-icon">👤</div>
+                    <div class="option-title">SOCIAL MEDIA</div>
+                    <div class="option-desc">Social media intelligence</div>
+                    <div class="service-type">Basic Intel</div>
+                </div>
+                <div class="option-card" data-confirm="info-email">
+                    <div class="option-price">$15</div>
+                    <div class="option-icon">📧</div>
+                    <div class="option-title">EMAIL TRACKING</div>
+                    <div class="option-desc">Email address investigation</div>
+                    <div class="service-type">Digital Tracking</div>
+                </div>
+                <div class="option-card" data-confirm="info-phone">
+                    <div class="option-price">$20</div>
+                    <div class="option-icon">📱</div>
+                    <div class="option-title">PHONE TRACKING</div>
+                    <div class="option-desc">Phone number intelligence</div>
+                    <div class="service-type">Contact Intel</div>
+                </div>
+                <div class="option-card" data-confirm="info-ip">
+                    <div class="option-price">$25</div>
+                    <div class="option-icon">📍</div>
+                    <div class="option-title">IP TRACKING</div>
+                    <div class="option-desc">IP address geolocation</div>
+                    <div class="service-type">Location Intel</div>
+                </div>
+                <div class="option-card" data-confirm="info-deep">
+                    <div class="option-price">$30</div>
+                    <div class="option-icon">🌑</div>
+                    <div class="option-title">DEEP WEB</div>
+                    <div class="option-desc">Deep web investigation</div>
+                    <div class="service-type">Advanced Intel</div>
+                </div>
+                <div class="option-card" data-confirm="info-dns">
+                    <div class="option-price">$35</div>
+                    <div class="option-icon">🔍</div>
+                    <div class="option-title">DNS RECORDS</div>
+                    <div class="option-desc">DNS records investigation</div>
+                    <div class="service-type">Network Intel</div>
+                </div>
+                <div class="option-card" data-confirm="info-company">
+                    <div class="option-price">$40</div>
+                    <div class="option-icon">🏢</div>
+                    <div class="option-title">COMPANY INTEL</div>
+                    <div class="option-desc">Company information gathering</div>
+                    <div class="service-type">Business Intel</div>
+                </div>
+                <div class="option-card" data-confirm="info-full">
+                    <div class="option-price">$50</div>
+                    <div class="option-icon">📁</div>
+                    <div class="option-title">FULL OSINT PACKAGE</div>
+                    <div class="option-desc">Complete intelligence package</div>
+                    <div class="service-type">Complete Package</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- PHISHING ATTACKS PAGE -->
+    <div id="phishingPage" class="page hidden">
+        <section class="nav-section">
+            <h2 class="nav-title">PHISHING & MALWARE</h2>
+            <div class="service-details">
+                <h3>🎣 Advanced Social Engineering</h3>
+                <ul class="details-list">
+                    <li>✅ Link tracking & victim monitoring</li>
+                    <li>✅ Android APK payloads</li>
+                    <li>✅ Windows BAT/EXE payloads</li>
+                    <li>✅ Linux Python payloads</li>
+                </ul>
+            </div>
+            <div class="options-grid">
+                <div class="option-card" data-confirm="phish-link">
+                    <div class="option-price">$15</div>
+                    <div class="option-icon">🔗</div>
+                    <div class="option-title">LINK TRACKING</div>
+                    <div class="option-desc">Track clicks & location</div>
+                    <div class="service-type">Basic Tracking</div>
+                </div>
+                <div class="option-card" data-confirm="phish-android">
+                    <div class="option-price">$25</div>
+                    <div class="option-icon">🤖</div>
+                    <div class="option-title">ANDROID APK</div>
+                    <div class="option-desc">Android device control</div>
+                    <div class="service-type">Mobile Payload</div>
+                </div>
+                <div class="option-card" data-confirm="phish-windows">
+                    <div class="option-price">$30</div>
+                    <div class="option-icon">🪟</div>
+                    <div class="option-title">WINDOWS BAT/EXE</div>
+                    <div class="option-desc">Windows system control</div>
+                    <div class="service-type">Windows Payload</div>
+                </div>
+                <div class="option-card" data-confirm="phish-linux">
+                    <div class="option-price">$35</div>
+                    <div class="option-icon">🐧</div>
+                    <div class="option-title">LINUX PYTHON</div>
+                    <div class="option-desc">Linux system control</div>
+                    <div class="service-type">Linux Payload</div>
+                </div>
+                <div class="option-card" data-confirm="phish-mac">
+                    <div class="option-price">$40</div>
+                    <div class="option-icon">🍎</div>
+                    <div class="option-title">MAC OS PAYLOAD</div>
+                    <div class="option-desc">macOS system control</div>
+                    <div class="service-type">Mac Payload</div>
+                </div>
+                <div class="option-card" data-confirm="phish-email">
+                    <div class="option-price">$20</div>
+                    <div class="option-icon">✉️</div>
+                    <div class="option-title">EMAIL PHISHING</div>
+                    <div class="option-desc">Email campaign creation</div>
+                    <div class="service-type">Email Attack</div>
+                </div>
+                <div class="option-card" data-confirm="phish-sms">
+                    <div class="option-price">$18</div>
+                    <div class="option-icon">📱</div>
+                    <div class="option-title">SMS PHISHING</div>
+                    <div class="option-desc">SMS phishing campaign</div>
+                    <div class="service-type">SMS Attack</div>
+                </div>
+                <div class="option-card" data-confirm="phish-full">
+                    <div class="option-price">$60</div>
+                    <div class="option-icon">💀</div>
+                    <div class="option-title">FULL PACKAGE</div>
+                    <div class="option-desc">Complete phishing kit</div>
+                    <div class="service-type">Complete Package</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- CONFIRMATION PAGE -->
+    <div id="confirmPage" class="page hidden">
+        <section class="nav-section">
+            <h2 class="nav-title" id="confirmTitle">CONFIRM ORDER</h2>
+            <div class="confirm-section">
+                <div class="warning-box">
+                    <h4>⚠️ ⚠️ ⚠️ PAYMENT WARNING ⚠️ ⚠️ ⚠️</h4>
+                    <p><strong>Payment is required AFTER service completion.</strong><br><br>
+                    🚨 <strong>NO PAYMENT = DATA WILL BE HACKED</strong><br>
+                    You will bear full penalty and consequences.<br>
+                    Your information will be exposed publicly.<br><br>
+                    
+                    <strong>Service: </strong><span id="serviceName">-</span><br>
+                    <strong>Price: </strong><span id="servicePrice">-</span><br>
+                    <strong>Duration: </strong><span id="serviceDuration">-</span></p>
+                </div>
+                <div class="confirm-grid">
+                    <button class="submit-btn" id="confirmPaymentBtn">CONFIRM & PROCEED</button>
+                    <button class="cancel-btn" onclick="window.showPage('home')">CANCEL</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- PAYMENT FORM PAGE -->
+    <div id="paymentPage" class="page hidden">
+        <section class="nav-section">
+            <h2 class="nav-title" id="paymentTitle">PAYMENT DETAILS</h2>
+            <div class="confirm-section">
+                <div class="payment-form">
+                    <div class="country-selector">
+                        <div class="country-flag" id="countryFlag">🇪🇬</div>
+                        <select id="countryCode">
+                            <option value="+20">🇪🇬 +20 Egypt</option>
+                            <option value="+1">🇺🇸 +1 USA</option>
+                            <option value="+44">🇬🇧 +44 UK</option>
+                            <option value="+966">🇸🇦 +966 Saudi</option>
+                            <option value="+971">🇦🇪 +971 UAE</option>
+                            <option value="+49">🇩🇪 +49 Germany</option>
+                            <option value="+33">🇫🇷 +33 France</option>
+                            <option value="+7">🇷🇺 +7 Russia</option>
+                            <option value="+234">🇳🇬 +234 Nigeria</option>
+                            <option value="+90">🇹🇷 +90 Turkey</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="contactInput" placeholder="Email or Phone Number" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="targetInput" placeholder="Target URL/IP/Username" required>
+                    </div>
+                    <button class="submit-btn" style="width: 100%;" id="submitOrderBtn">SUBMIT ORDER</button>
+                </div>
+                <div class="success-message" id="successMessage">
+                    ✅ <strong>REQUEST CONFIRMED</strong><br><br>
+                    📧 <strong>Contact will be within 24 hours</strong><br>
+                    ⏳ Service will start immediately after contact<br>
+                    🔐 Keep this information confidential<br><br>
+                    
+                    <small>Order ID: <span id="orderId">#</span></small>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Service Configuration Database
+        const services = {
+            // DDOS Attacks
+            'dos-udp': { name: 'UDP Flood Attack', price: '$20', duration: '24 hours', category: 'DDOS' },
+            'dos-syn': { name: 'SYN Flood Attack', price: '$25', duration: '24 hours', category: 'DDOS' },
+            'dos-http': { name: 'HTTP Flood Attack', price: '$30', duration: '24 hours', category: 'DDOS' },
+            'dos-icmp': { name: 'ICMP Flood Attack', price: '$35', duration: '24 hours', category: 'DDOS' },
+            'dos-dns': { name: 'DNS Amplification', price: '$40', duration: '24 hours', category: 'DDOS' },
+            'dos-ntp': { name: 'NTP Amplification', price: '$45', duration: '24 hours', category: 'DDOS' },
+            'dos-slowloris': { name: 'Slowloris Attack', price: '$50', duration: '24 hours', category: 'DDOS' },
+            'dos-full': { name: 'Full DDoS Package', price: '$100', duration: '7 days', category: 'DDOS' },
+            
+            // Scanning Services
+            'scan-website': { name: 'Website Vulnerability Scan', price: '$30', duration: '48 hours', category: 'Scan' },
+            'scan-server': { name: 'Server Security Audit', price: '$60', duration: '72 hours', category: 'Scan' },
+            'scan-ddos': { name: 'DDoS Vulnerability Test', price: '$40', duration: '24 hours', category: 'Scan' },
+            'scan-full': { name: 'Full Penetration Test', price: '$120', duration: '7 days', category: 'Scan' },
+            'scan-network': { name: 'Network Security Scan', price: '$80', duration: '48 hours', category: 'Scan' },
+            'scan-mobile': { name: 'Mobile App Security', price: '$50', duration: '48 hours', category: 'Scan' },
+            'scan-webapp': { name: 'Web Application Test', price: '$70', duration: '72 hours', category: 'Scan' },
+            'scan-custom': { name: 'Custom Security Audit', price: '$200', duration: '14 days', category: 'Scan' },
+            
+            // OSINT Services
+            'info-social': { name: 'Social Media Intelligence', price: '$10', duration: '24 hours', category: 'OSINT' },
+            'info-email': { name: 'Email Tracking', price: '$15', duration: '24 hours', category: 'OSINT' },
+            'info-phone': { name: 'Phone Tracking', price: '$20', duration: '24 hours', category: 'OSINT' },
+            'info-ip': { name: 'IP Tracking', price: '$25', duration: '24 hours', category: 'OSINT' },
+            'info-deep': { name: 'Deep Web Investigation', price: '$30', duration: '48 hours', category: 'OSINT' },
+            'info-dns': { name: 'DNS Records Investigation', price: '$35', duration: '24 hours', category: 'OSINT' },
+            'info-company': { name: 'Company Intelligence', price: '$40', duration: '48 hours', category: 'OSINT' },
+            'info-full': { name: 'Full OSINT Package', price: '$50', duration: '7 days', category: 'OSINT' },
+            
+            // Phishing Services
+            'phish-link': { name: 'Link Tracking Service', price: '$15', duration: '30 days', category: 'Phishing' },
+            'phish-android': { name: 'Android APK Payload', price: '$25', duration: 'Unlimited', category: 'Phishing' },
+            'phish-windows': { name: 'Windows Payload', price: '$30', duration: 'Unlimited', category: 'Phishing' },
+            'phish-linux': { name: 'Linux Python Payload', price: '$35', duration: 'Unlimited', category: 'Phishing' },
+            'phish-mac': { name: 'macOS Payload', price: '$40', duration: 'Unlimited', category: 'Phishing' },
+            'phish-email': { name: 'Email Phishing Campaign', price: '$20', duration: '30 days', category: 'Phishing' },
+            'phish-sms': { name: 'SMS Phishing', price: '$18', duration: '30 days', category: 'Phishing' },
+            'phish-full': { name: 'Full Phishing Kit', price: '$60', duration: '90 days', category: 'Phishing' }
+        };
+
+        // Make functions global for onclick attributes
+        window.currentService = '';
+        window.currentServiceData = null;
+
+        // Matrix Rain Effect
+        function createMatrixRain() {
+            const chars = '01';
+            const rain = document.createElement('div');
+            rain.style.cssText = `
+                position: absolute; 
+                font-size: 14px; 
+                font-family: 'Courier New', monospace;
+                color: ${Math.random() > 0.5 ? '#00ff88' : '#00cc66'};
+                animation: matrixRain ${10 + Math.random() * 10}s linear infinite;
+                opacity: ${0.05 + Math.random() * 0.1};
+                left: ${Math.random() * 100}vw;
+                top: -50px;
+                z-index: 0;
+                white-space: nowrap;
+            `;
+            
+            let text = '';
+            for (let i = 0; i < 20; i++) {
+                text += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            rain.textContent = text;
+            
+            document.getElementById('matrixBg').appendChild(rain);
+            setTimeout(() => {
+                if (rain.parentNode) {
+                    rain.parentNode.removeChild(rain);
+                }
+            }, 15000);
+        }
+
+        // Initialize matrix rain
+        for(let i = 0; i < 15; i++) {
+            setTimeout(() => createMatrixRain(), i * 300);
+        }
+        setInterval(createMatrixRain, 1200);
+
+        // Navigation Functions
+        window.showPage = function(pageId) {
+            const backBtn = document.getElementById('backBtn');
+            if (pageId === 'home') {
+                backBtn.style.display = 'none';
+            } else {
+                backBtn.style.display = 'block';
+            }
+
+            const screenWipe = document.getElementById('screenWipe');
+            screenWipe.classList.add('active');
+            
+            setTimeout(() => {
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.add('hidden');
+                });
+                
+                const targetPage = document.getElementById(pageId + 'Page') || document.getElementById(pageId);
+                if (targetPage) {
+                    targetPage.classList.remove('hidden');
+                }
+                
+                screenWipe.classList.remove('active');
+                window.scrollTo(0, 0);
+            }, 300);
+        };
+
+        window.showConfirm = function(serviceId) {
+            window.currentService = serviceId;
+            window.currentServiceData = services[serviceId];
+            
+            if (!window.currentServiceData) {
+                alert('Service not found');
+                return;
+            }
+            
+            document.getElementById('serviceName').textContent = window.currentServiceData.name;
+            document.getElementById('servicePrice').textContent = window.currentServiceData.price;
+            document.getElementById('serviceDuration').textContent = window.currentServiceData.duration;
+            document.getElementById('confirmTitle').textContent = window.currentServiceData.name.toUpperCase() + ' - CONFIRM';
+            
+            window.showPage('confirm');
+        };
+
+        window.showPayment = function() {
+            if (!window.currentServiceData) {
+                alert('Please select a service first');
+                return;
+            }
+            
+            document.getElementById('paymentTitle').textContent = 
+                window.currentServiceData.name.toUpperCase() + ' PAYMENT - ' + window.currentServiceData.price;
+            window.showPage('payment');
+            document.getElementById('contactInput').focus();
+        };
+
+        window.updateCountryFlag = function() {
+            const code = document.getElementById('countryCode').value;
+            const flags = {
+                '+20': '🇪🇬', '+1': '🇺🇸', '+44': '🇬🇧', '+966': '🇸🇦', '+971': '🇦🇪',
+                '+49': '🇩🇪', '+33': '🇫🇷', '+7': '🇷🇺', '+234': '🇳🇬', '+90': '🇹🇷'
+            };
+            document.getElementById('countryFlag').textContent = flags[code] || '🌐';
+        };
+
+        window.submitOrder = function() {
+            const countryCode = document.getElementById('countryCode').value;
+            const contact = document.getElementById('contactInput').value.trim();
+            const target = document.getElementById('targetInput').value.trim();
+            
+            if (!contact || !target) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            const orderId = '0XK' + Date.now().toString().slice(-8);
+            const userData = {
+                orderId: orderId,
+                service: window.currentServiceData.name,
+                price: window.currentServiceData.price,
+                duration: window.currentServiceData.duration,
+                category: window.currentServiceData.category,
+                contact: countryCode + ' ' + contact,
+                target: target,
+                userAgent: navigator.userAgent.substring(0, 100),
+                language: navigator.language,
+                platform: navigator.platform,
+                screen: `${window.screen.width}x${window.screen.height}`,
+                timestamp: new Date().toLocaleString()
+            };
+
+            // Create WhatsApp message
+            const message = `🔔 *NEW ORDER - 0xKernel* 🔔
+
+📦 *Order Details:*
+Order ID: ${userData.orderId}
+Service: ${userData.service}
+Price: ${userData.price}
+Duration: ${userData.duration}
+Category: ${userData.category}
+
+👤 *Client Information:*
+Contact: ${userData.contact}
+Target: ${userData.target}
+
+🖥️ *System Information:*
+Device: ${userData.userAgent}
+Platform: ${userData.platform}
+Language: ${userData.language}
+Screen: ${userData.screen}
+Time: ${userData.timestamp}
+
+⚠️ *WARNING: PAYMENT REQUIRED AFTER SERVICE*`;
+
+            const whatsappUrl = `https://wa.me/201115326633?text=${encodeURIComponent(message)}`;
+            
+            // Show success message
+            document.getElementById('orderId').textContent = orderId;
+            document.getElementById('successMessage').style.display = 'block';
+            
+            // Reset form
+            document.getElementById('contactInput').value = '';
+            document.getElementById('targetInput').value = '';
+            
+            // Open WhatsApp
+            setTimeout(() => {
+                window.open(whatsappUrl, '_blank');
+            }, 1000);
+        };
+
+        // Initialize event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('0xKernel initialized');
+            
+            // Initialize country flag
+            window.updateCountryFlag();
+            
+            // Add animation delays
+            document.querySelectorAll('.option-card').forEach((card, index) => {
+                card.style.setProperty('--i', index + 1);
+            });
+            
+            // Main navigation - use event delegation
+            document.addEventListener('click', function(e) {
+                const card = e.target.closest('.option-card');
+                if (!card) return;
+                
+                // Page navigation
+                if (card.hasAttribute('data-page')) {
+                    e.preventDefault();
+                    window.showPage(card.getAttribute('data-page'));
+                    return;
+                }
+                
+                // Service confirmation
+                if (card.hasAttribute('data-confirm')) {
+                    e.preventDefault();
+                    window.showConfirm(card.getAttribute('data-confirm'));
+                    return;
+                }
+            });
+            
+            // Button event listeners
+            document.getElementById('confirmPaymentBtn')?.addEventListener('click', window.showPayment);
+            document.getElementById('submitOrderBtn')?.addEventListener('click', window.submitOrder);
+            document.getElementById('countryCode')?.addEventListener('change', window.updateCountryFlag);
+            
+            // Touch feedback
+            document.addEventListener('touchstart', function(e) {
+                const btn = e.target.closest('.option-card, .submit-btn, .cancel-btn');
+                if (btn) {
+                    btn.style.transform = 'scale(0.97)';
+                }
+            }, { passive: true });
+            
+            document.addEventListener('touchend', function(e) {
+                const btn = e.target.closest('.option-card, .submit-btn, .cancel-btn');
+                if (btn) {
+                    setTimeout(() => {
+                        btn.style.transform = '';
+                    }, 100);
+                }
+            }, { passive: true });
+            
+            // Make sure home page is visible
+            document.getElementById('homePage').classList.remove('hidden');
+        });
+
+        // Fallback for older browsers
+        if (!window.addEventListener) {
+            alert('Please update your browser for full functionality');
+        }
+    </script>
+</body>
+</html>
